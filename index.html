@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>NFT Coleccionable – Mascota UTADEO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --brand:#00558F; --brand-2:#00A9A4; --brand-3:#A0CFEB; --bg:#f8fafc; --ink:#0f172a;
+  }
+  body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;padding:14px 20px;}
+  header h1{margin:0;font-size:20px}
+  .wrap{padding:20px;}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.05);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+  img{max-width:100%;border-radius:10px;}
+  button{background:var(--brand);color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;}
+  button:hover{background:var(--brand-2);}
+  select,input{padding:6px 8px;margin-right:6px;}
+  .pill{display:inline-block;background:var(--brand-3);border-radius:6px;padding:4px 8px;font-size:12px;margin-top:4px;}
+  .qr{margin-top:8px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 NFT Mascota UTADEO – Logros Estudiantiles</h1>
+  <p>Simulación educativa local – versión coleccionable</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>🎨 Crear NFT de la Mascota</h2>
+    <label>Nombre del estudiante:
+      <input id="nombre" placeholder="Ej. Ana Gómez">
+    </label>
+    <label>Logro o frase:
+      <input id="frase" placeholder="Ej. Superó el reto STEAM 2025">
+    </label>
+    <label>Imagen base:
+      <select id="imgSel">
+        <option value="https://www.utadeo.edu.co/sites/tadeo/files/styles/especial_980x670/public/multimedia/images/gallery/dia2.19.jpg?itok=L5JIRvgH">Foto 1</option>
+        <option value="https://www.utadeo.edu.co/sites/tadeo/files/styles/especial_980x670/public/multimedia/images/gallery/dia1.31.jpg?itok=NsfTZhxb">Foto 2</option>
+        <option value="https://www.utadeo.edu.co/sites/tadeo/files/styles/internal_517x290/public/node/news/field_images/portada_ganadoras_visteacabito9r8a1511_cv1.jpg?itok=wu0U5kI5">Foto 3</option>
+      </select>
+    </label>
+    <button onclick="mintNFT()">✨ Mintear NFT</button>
+  </div>
+
+  <h2 style="margin-top:24px;">🖼️ Galería de NFTs creados</h2>
+  <div id="gallery" class="grid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script>
+const LSK = "utadeo_nft_mascota_v1";
+let nfts = JSON.parse(localStorage.getItem(LSK)||"[]");
+
+function save(){ localStorage.setItem(LSK, JSON.stringify(nfts)); }
+
+function uuid(){return "NFT-"+Math.random().toString(36).slice(2,10).toUpperCase();}
+
+function now(){return new Date().toLocaleString();}
+
+function mintNFT(){
+  const nombre=document.getElementById("nombre").value.trim();
+  const frase=document.getElementById("frase").value.trim();
+  const img=document.getElementById("imgSel").value;
+  if(!nombre||!frase){alert("Por favor completa nombre y frase.");return;}
+  const nft={id:uuid(),nombre,frase,img,fecha:now()};
+  nfts.push(nft); save(); render();
+}
+
+function render(){
+  const cont=document.getElementById("gallery");
+  if(!nfts.length){cont.innerHTML="<p class='muted'>No hay NFTs creados aún.</p>";return;}
+  cont.innerHTML=nfts.map(n=>`
+    <div class="card">
+      <img src="${n.img}" alt="NFT ${n.id}">
+      <h3>${n.nombre}</h3>
+      <p>“${n.frase}”</p>
+      <div class="pill">ID: ${n.id}</div>
+      <div class="pill">Fecha: ${n.fecha}</div>
+      <div class="qr"><canvas id="qr_${n.id}"></canvas></div>
+    </div>
+  `).join("");
+  nfts.forEach(n=>{
+    const qr=new QRious({element:document.getElementById("qr_"+n.id),
+      value:`NFT UTADEO ${n.id} - ${n.nombre}: ${n.frase}`, size:100});
+  });
+}
+
+window.addEventListener("load", render);
+</script>
+</body>
+</html>
